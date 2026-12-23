@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#173b42;--muted:#536d71;--teal:#076b60;--paper:#f2f5f2;--border:#d5e0d9}
+body{max-width:1030px;margin:0 auto;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;padding:24px 18px 48px}
+header{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:20px}
+h1,h2,p{margin:0 0 8px}h1{font-size:32px}header p,footer{color:var(--muted)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--teal)}
+.book-select{min-width:175px}select,input,button{font:inherit;border:1px solid var(--border);border-radius:10px;padding:10px 12px;color:var(--ink);background:#fff}
+select,input{display:block;width:100%;margin:5px 0}button{cursor:pointer;font-weight:600}button:hover{border-color:#769d91}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #83cdb8}button:disabled{cursor:default;opacity:.5}
+.panel{border:1px solid var(--border);border-radius:20px;background:#fff;padding:18px;margin:12px 0;box-shadow:0 4px 12px #15382d08}
+.actions,.modes,.ratings{display:flex;flex-wrap:wrap;gap:8px}.modes button{flex:1}
+.center{justify-content:center}.primary,.good{background:var(--teal);color:#fff;border-color:var(--teal)}
+.bad{background:#ffefeb;color:#9b3929}.mid{background:#fff4d7;color:#7d5619}
+.ratings button{flex:1} .topline{display:flex;justify-content:space-between;align-items:center}
+progress{width:100%;accent-color:var(--teal);margin-top:12px}
+.word-face{min-height:235px;text-align:center;display:flex;flex-direction:column;justify-content:center;overflow-wrap:anywhere}
+#word{font-size:clamp(30px,7vw,62px);letter-spacing:-.04em;margin:8px}
+#pronunciation,#example{color:var(--muted);white-space:pre-line}
+#meaning{font-size:20px;color:var(--teal)}
+#status,#feedback{min-height:1.3em;color:var(--muted);margin:8px 0}
+#spellBox{margin:12px auto;max-width:420px}
+#weakList{padding-left:22px;max-height:340px;overflow:auto}
+#weakList li{padding:5px 0}footer{font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:600px){header{display:block}.book-select{display:block;margin-top:12px}.ratings button{flex-basis:100%}.word-face{min-height:200px}}

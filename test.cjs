@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict'),{test}=require('node:test'),{webcrypto}=require('node:crypto'),fs=require('node:fs'),vm=require('node:vm');
+const C=require('./core.js');
+const rows=C.parseTSV('word\t词\twɜːd\tA word.\nother\t其他\t\t');
+test('TSV validation and duplicate/control rejection',()=>{assert.equal(rows.length,2);assert.throws(()=>C.parseTSV('word\t词\nWORD\t另一个'));assert.throws(()=>C.parseTSV('bad'));assert.throws(()=>C.validate([['x','bad\u0000']]));});
+test('intervals reset and due order',()=>{const t=1_000_000,p=C.newProgress(2);let x=p[0];for(const days of [3,7,15,30,30]){x=C.rate(x,3,t);assert.equal(x.due-t,days*C.DAY);}x=C.rate(x,1,t);assert.equal(x.streak,0);assert.equal(x.due-t,600000);p[0]=x;p[1]=C.rate(p[1],2,t);assert.deepEqual(C.queue(p,'due',t+C.DAY),[0,1]);assert.deepEqual(C.queue(p,'weak',t,()=>.99),[0,1]);});
+test('fingerprints and validated backups',async()=>{const a=await C.fingerprint(rows,webcrypto.subtle),b=await C.fingerprint(rows.slice().reverse(),webcrypto.subtle);assert.notEqual(a,b);const p=C.newProgress(rows.length);assert.deepEqual(C.importProgress(C.exportProgress(a,p),a,2),p);assert.throws(()=>C.importProgress(C.exportProgress(a,p),b,2));const bad=JSON.parse(C.exportProgress(a,p));bad.progress[0].due=1;assert.throws(()=>C.importProgress(JSON.stringify(bad),a,2));});
+test('CSV formula protection',()=>{const p=C.newProgress(1);p[0]=C.rate(p[0],1,1);assert.match(C.weakCSV([['=x','meaning','','']],p),/"'=x"/);});
+test('actual UI script boots, rates, undoes, switches books, rejects remote TTS',async()=>{
+ const els={},storage=new Map(),make=()=>({textContent:'',value:'',hidden:false,disabled:false,options:[{},{},{}],replaceChildren(){},addEventListener(){},focus(){},click(){return this.onclick?.();}});
+ let speakCount=0;const voices=[{lang:'en-US',localService:false}];const ctx=vm.createContext({StudyCore:C,crypto:webcrypto,TextEncoder,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},document:{getElementById:id=>els[id]??=make(),createElement:()=>make()},setInterval(){},setTimeout(){},confirm:()=>true,fetch(){throw Error('network attempted')},speechSynthesis:{getVoices:()=>voices,speak(){speakCount++;},cancel(){}},SpeechSynthesisUtterance:class{},console});
+ for(const f of ['samples.js','app.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
+ await vm.runInContext('ready',ctx);
+ assert.match(els.counts.textContent,/词库 12/);assert.equal(els.again.disabled,true);
+ els.flip.onclick();els.again.onclick();assert.match(els.counts.textContent,/生词 1/);
+ els.undo.onclick();assert.match(els.counts.textContent,/生词 0/);
+ assert.equal(speakCount,0);els.speak.onclick();assert.equal(speakCount,0);voices.push({lang:'en-US',localService:true});els.speak.onclick();assert.equal(speakCount,1);
+ els.books.value='1';await els.books.onchange();assert.match(els.counts.textContent,/词库 12/);
+ els.flip.onclick();els.known.onclick();assert.match(els.counts.textContent,/已认识 1/);
+ els.books.value='0';await els.books.onchange();assert.match(els.counts.textContent,/已认识 0/);
+ assert.equal(storage.size,2);const fixture={size:20,text:async()=> 'custom\t自定义'};await els.deckFile.onchange({target:{files:[fixture],value:'fake-file'}});assert.match(els.counts.textContent,/词库 1/);
+});
+
+test('loopback server returns static page and rejects non-allowlisted paths',async()=>{
+ const {makeServer}=require('./serve.cjs'),srv=makeServer();
+ await new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(0,'127.0.0.1',resolve);});
+ try{
+   const addr='http://127.0.0.1:'+srv.address().port;
+   const page=await fetch(addr);
+   assert.equal(page.status,200);
+   assert.match(await page.text(),/离线词汇练习/);
+   assert.equal((await fetch(addr+'/LICENSE')).status,404);
+   assert.equal((await fetch(addr+'/app.js',{method:'POST'})).status,405);
+ }finally{await new Promise(resolve=>srv.close(resolve));}
+});
