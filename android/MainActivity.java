@@ -33,6 +33,7 @@ public final class MainActivity extends Activity {
     private static final int IMPORT = 501, EXPORT = 502;
     private static final int LIMIT = 10 * 1024 * 1024;
     private static final String ORIGIN = "https://offline-vocabulary.invalid/";
+    private static final String LOCAL_PAGE = ORIGIN + "study.html";
     private WebView web;
     private TextToSpeech tts;
     private volatile boolean voiceReady;
@@ -93,10 +94,11 @@ public final class MainActivity extends Activity {
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest request) {
-                return blocked();
+                return request.isForMainFrame() && "GET".equals(request.getMethod())
+                    ? localPageResponse(request.getUrl().toString()) : blocked();
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, String url) {
-                return blocked();
+                return localPageResponse(url);
             }
         });
         // Only the inline, hash-locked local HTML is loaded, never a remote page.
@@ -111,12 +113,23 @@ public final class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new LocalBridge(), "NativeStudy");
-        try (InputStream in = getAssets().open("study.html")) {
-            web.loadDataWithBaseURL(ORIGIN, readLimited(in), "text/html", "UTF-8", ORIGIN);
-        } catch (Exception error) {
-            toast("无法加载本地学习页面");
-        }
+        // A stable HTTPS origin is served directly from the APK by the interceptor.
+        // No data: navigation, file access, network permission or external fetch is needed.
+        web.loadUrl(LOCAL_PAGE);
         tts = new TextToSpeech(this, status -> voiceReady = status == TextToSpeech.SUCCESS);
+    }
+    private WebResourceResponse localPageResponse(String url) {
+        if (!LOCAL_PAGE.equals(url)) return blocked();
+        try (InputStream in = getAssets().open("study.html")) {
+            byte[] bytes = readLimited(in).getBytes(StandardCharsets.UTF_8);
+            java.util.Map<String,String> headers = new java.util.HashMap<>();
+            headers.put("Cache-Control", "no-store");
+            headers.put("X-Content-Type-Options", "nosniff");
+            return new WebResourceResponse("text/html", "UTF-8", 200, "OK", headers,
+                new ByteArrayInputStream(bytes));
+        } catch (Exception error) {
+            return blocked();
+        }
     }
     private static WebResourceResponse blocked() {
         return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",

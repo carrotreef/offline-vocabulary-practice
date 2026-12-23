@@ -12,8 +12,9 @@
 
 ## Android
 
-[Download Android APK preview / 下载安卓预览版](https://github.com/carrotreef/offline-vocabulary-practice/raw/refs/heads/main/downloads/offline-vocabulary-preview.apk) · SHA-256: `2e240c86b76f5a82d275de6f4915e7d0f53c7529b27fd8e830a404cac3718d5d`
+[Download Android APK preview / 下载安卓预览版](https://github.com/carrotreef/offline-vocabulary-practice/raw/refs/heads/main/downloads/offline-vocabulary-preview.apk) · SHA-256: `3cf43e020c06c204ad6e3eed4418b74195e8b34c3774928185ffaa6ef9ee5287`
 
+**v1.0.1-preview** fixes a launch error in v1.0.0-preview. The earlier preview is superseded; uninstall that preview before installing this differently signed build (export progress first if applicable). See [Android Emulator QA](docs/ANDROID_EMULATOR_QA.md).
 
 - 测试包名 `org.carrotreef.offlinevocab.preview`，Android 8.0+，不会覆盖旧版，也不会读取旧版数据。
 - 双词书各 48 条新编示例（一般高校英语与学术英语），附中文释义和原创例句；基础条目带部分音标。不代表完整考试词表。自定义 TSV 从 Android 系统文件选择器导入，用户只应导入有权使用的材料。
@@ -46,4 +47,4 @@ node serve.cjs
 
 本次新写代码、图形和示例数据采用 [MIT](LICENSE)，仅在授权方依法可授予的权利范围内。详见 [PROVENANCE](PROVENANCE.md)。无第三方字体、词典、教材、真题、录音、模型、库或考试机构品牌标识；不属于任何考试主办方、学校或培训机构，未获其授权、赞助或背书。用户导入的内容不受本项目许可覆盖。
 
-预览版经本地脚本和模拟 DOM 的实际测试、Android 编译/签名/资源检查；尚未在实体 Android 设备/模拟器安装验收，真实系统语音与设备兼容性以安装测试为准。
+Android 15 AOSP emulator: cold launch, flashcard rating and persistence, and import of 3,764 public vocabulary entries passed. Physical-device compatibility and audible speech remain unverified. See the QA report above.
