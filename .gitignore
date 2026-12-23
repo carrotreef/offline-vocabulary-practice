@@ -27,3 +27,6 @@ build*/
 
 # Source resource; do not confuse with personal backup files.
 !android/res/xml/no_backup.xml
+
+# Only the audited preview installer; all other APKs stay ignored.
+!downloads/offline-vocabulary-preview.apk

@@ -4,7 +4,7 @@
 
 ## Android
 
-[Android APK preview](https://github.com/carrotreef/offline-vocabulary-practice/releases) · SHA-256: `2e240c86b76f5a82d275de6f4915e7d0f53c7529b27fd8e830a404cac3718d5d`
+[Download Android APK preview / 下载安卓预览版](https://github.com/carrotreef/offline-vocabulary-practice/raw/refs/heads/main/downloads/offline-vocabulary-preview.apk) · SHA-256: `2e240c86b76f5a82d275de6f4915e7d0f53c7529b27fd8e830a404cac3718d5d`
 
 
 - 测试包名 `org.carrotreef.offlinevocab.preview`，Android 8.0+，不会覆盖旧版，也不会读取旧版数据。
