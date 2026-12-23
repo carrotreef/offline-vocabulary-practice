@@ -1,7 +1,8 @@
 'use strict';
 const C=StudyCore, $=id=>document.getElementById(id);
 let book=null,rows=[],state=[],q=[],cursor=0,history=[],revealed=false,practice='',mode='new',generation=0,customRows=null;
-let meta=defaults();
+let meta=defaults(), cachePresent=false, cacheKey=null, activeCustom=false;
+const DECK_CACHE="offline-vocab-custom-deck-v1", CACHE_LIMIT=1024*1024;
 const message=s=>{$('status').textContent=s;};
 const current=()=>q[cursor];
 const storeKey=()=> 'offline-vocab-v2:'+book;
@@ -49,22 +50,46 @@ function loadQueue(m) {
   }else q=C.queue(state,m,Date.now());
   cursor=0;history=[];revealed=false;practice='';$('feedback').textContent='';draw();
 }
-async function loadBook(input){
+async function loadBook(input,isCustom=false){
   const stamp=++generation;
+  activeCustom=false;updateCacheControls();
   try {
     const deck=C.validate(input);
     if(!globalThis.crypto?.subtle)throw Error('当前浏览环境不支持安全词表校验。');
     const key=await C.fingerprint(deck,crypto.subtle);
-    if(stamp!==generation)return;
-    rows=deck;book=key;state=C.newProgress(rows.length);meta=defaults();
+    if(stamp!==generation)return false;
+    rows=deck;book=key;activeCustom=isCustom;state=C.newProgress(rows.length);meta=defaults();
     try{
       const old=localStorage.getItem('offline-vocab-v1:'+book);
       const raw=localStorage.getItem(storeKey())||old;
       if(raw){const p=decodeBackup(raw,key,rows.length);state=p.progress;meta=p.meta;}
     }catch{message('已有进度无法验证，未读取旧记录。');}
     loadQueue(C.counts(state,Date.now()).due?'due':'new');
-  }catch(e){message(e.message);}
+    return true;
+  }catch(e){message(e.message);return false;}
 }
+function updateCacheControls(){
+  $('rememberDeck').disabled=!activeCustom||cacheKey===book;
+  $('forgetDeck').disabled=!cachePresent;
+  $('deckCacheStatus').textContent=cacheKey===book&&activeCustom?'词书已保存在本机，下次自动恢复。':
+    cachePresent?'本机有已保存的自定义词书。':'自定义词书默认不保存；可选择记住。';
+}
+$('rememberDeck').onclick=()=>{
+  if(!activeCustom||!book)return;
+  try{
+    const value=JSON.stringify({version:1,book,rows});
+    if(value.length>CACHE_LIMIT)throw Error('Deck cache limit');
+    if(cachePresent&&cacheKey!==book&&!confirm('替换已保存的词书？学习进度不受影响。'))return;
+    localStorage.setItem(DECK_CACHE,value);
+    cachePresent=true;cacheKey=book;updateCacheControls();
+    message('已保存词书。');
+  }catch{message('词书未保存：存储空间不足或词书过大，可以下次重新导入。');}
+};
+$('forgetDeck').onclick=()=>{
+  if(!cachePresent||!confirm('清除本机保存的词书？学习进度和原始文件不会删除。'))return;
+  try{localStorage.removeItem(DECK_CACHE);cachePresent=false;cacheKey=null;updateCacheControls();message('已忘记词书。');}
+  catch{message('清除失败。');}
+};
 function drawNotebook(){
   const pattern=$('query').value.trim().toLowerCase(),filter=$('notebookFilter').value||'weak';
   const items=rows.flatMap((a,i)=>(filter==='stars'?meta.stars.includes(i):filter==='all'||[1,2].includes(state[i].status))&&a.slice(0,2).join(' ').toLowerCase().includes(pattern)?[a]:[]);
@@ -95,7 +120,7 @@ function draw(){
   $('dailyBar').max=meta.goal;$('dailyBar').value=Math.min(total,meta.goal);
   $('advice').textContent=total>=meta.goal?'今日目标已完成，可以轻量复习。':ct.due?'建议先完成到期复习，再学新词。':ct.weak?'建议先巩固薄弱词，再推进新词。':'按计划进行新词练习。';
   $('lastSeven').textContent=Object.keys(meta.daily).sort().slice(-7).map(day=>{const x=meta.daily[day];return day.slice(5)+'：'+(x.flash+x.spell+x.listen)+' 题';}).join(' · ')||'还没有本周学习记录。';
-  drawNotebook();
+  drawNotebook();updateCacheControls();
 }
 function mark(score,kind='flash',correct=false){
   const i=current();if(i===undefined)return;
@@ -163,7 +188,7 @@ async function receive(kind,text){
       const p=decodeBackup(text,book,rows.length);
       if(confirm('用该备份替换当前词书进度？')){state=p.progress;meta=p.meta;save();loadQueue('due');}
     }else if(kind==='deck'){
-      customRows=C.parseTSV(text);$('books').options[2].disabled=false;$('books').value='2';await loadBook(customRows);
+      customRows=C.parseTSV(text);$('books').options[2].disabled=false;$('books').value='2';await loadBook(customRows,true);
     }
   }catch(err){message(err.message);}
 }
@@ -172,7 +197,7 @@ $('restore').onclick=()=>{if(native()?.pick)native().pick('backup');else $('back
 $('backupFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('备份过大');await receive('backup',await f.text());}catch(err){message(err.message);}finally{e.target.value='';}};
 $('importDeck').onclick=()=>{if(native()?.pick)native().pick('deck');else $('deckFile').click();};
 $('deckFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>10*1024*1024)throw Error('词表过大');await receive('deck',await f.text());}catch(err){message(err.message);}finally{e.target.value='';}};
-$('books').onchange=()=>loadBook($('books').value==='2'?customRows:SAMPLE_BOOKS[Number($('books').value)].rows);
+$('books').onchange=()=>{const custom=$('books').value==='2';return loadBook(custom?customRows:SAMPLE_BOOKS[Number($('books').value)].rows,custom);};
 const passages=[
  {title:'A small library experiment',text:'The neighborhood library used to arrange all new books by arrival date. After a month, the librarians noticed that regular visitors often missed books related to their interests. They tested a small display organized around changing themes. Each theme combined fiction, short articles and practical guides. The staff tracked only the number of borrowed books, not the identities of visitors. Borrowing increased for the displayed titles, although the team could not tell whether the display itself or the recent holiday caused the change. They decided to repeat the experiment during an ordinary month.',question:'Why will the staff repeat the experiment?',options:['To collect visitors’ identities.','To check whether the result survives a different period.','To remove fiction from the display.'],correct:1,why:'原文说节日可能影响结果，因此需要在平常月份重复实验。'},
  {title:'Measuring a rooftop garden',text:'A student group planted a rooftop garden to study urban temperature. They placed two thermometers in similar positions, one beside the plants and one beside a bare surface. Every afternoon they recorded both readings and the weather. The planted area was sometimes cooler, but the difference nearly disappeared on cloudy days. Rather than claiming that gardens always reduce temperatures, the group reported the average difference for each weather condition. They also noted that a single roof could not represent an entire city.',question:'What makes the conclusion careful?',options:['It compares conditions and acknowledges limited coverage.','It assumes all roofs have the same temperature.','It ignores measurements on cloudy days.'],correct:0,why:'分天气条件报告，并说明一个屋顶不足以代表整座城市。'}
@@ -182,4 +207,20 @@ function readPassage(){const x=passages[readingIndex];$('readingTitle').textCont
 $('nextReading').onclick=()=>{readingIndex=(readingIndex+1)%passages.length;readPassage();};
 readPassage();
 setInterval(()=>{if(book)draw();},60000);
-const ready=loadBook(SAMPLE_BOOKS[0].rows);
+async function start(){
+  try{
+    const saved=localStorage.getItem(DECK_CACHE);
+    if(saved!==null&&saved!==undefined){
+      cachePresent=true;
+      if(saved.length>CACHE_LIMIT)throw Error('Deck cache limit');
+      const item=JSON.parse(saved);
+      if(item.version!==1)throw Error('Deck cache version');
+      const deck=C.validate(item.rows),key=await C.fingerprint(deck,crypto.subtle);
+      if(key!==item.book)throw Error('Deck cache fingerprint');
+      cacheKey=key;customRows=deck;$('books').options[2].disabled=false;$('books').value='2';
+      return loadBook(deck,true);
+    }
+  }catch{message('本地词书无法校验，已加载示例词书。');}
+  $('books').value='0';return loadBook(SAMPLE_BOOKS[0].rows);
+}
+const ready=start();

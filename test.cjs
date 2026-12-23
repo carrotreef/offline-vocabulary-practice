@@ -33,3 +33,47 @@ test('loopback server returns static page and rejects non-allowlisted paths',asy
    assert.equal((await request('/app.js','POST')).status,405);
  }finally{await new Promise(resolve=>srv.close(resolve));}
 });
+
+
+const cacheSlot='offline-vocab-custom-deck-v1';
+async function bootWithStorage(storage,options={}){
+ const els={},make=()=>({textContent:'',value:'',hidden:false,disabled:false,options:[{},{},{}],replaceChildren(){},addEventListener(){},focus(){},click(){return this.onclick?.();}});
+ const ctx=vm.createContext({StudyCore:C,crypto:webcrypto,TextEncoder,
+  localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{if(options.rejectCache&&k===cacheSlot)throw Error('quota');storage.set(k,v);},removeItem:k=>storage.delete(k)},
+  document:{getElementById:id=>els[id]??=make(),createElement:()=>make()},setInterval(){},setTimeout(){},confirm:()=>options.confirm!==false,console});
+ for(const f of ['samples.js','app.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
+ await vm.runInContext('ready',ctx);
+ return {els,receive:tsv=>ctx.StudyFiles.receive('deck',tsv)};
+}
+test('custom deck is opt-in, persists with progress, and can be forgotten',async()=>{
+ const storage=new Map();let {els,receive}=await bootWithStorage(storage);
+ assert.equal(els.rememberDeck.disabled,true);
+ await receive('kiwi\tfruit\nrose\tflower');
+ assert.equal(storage.has(cacheSlot),false);
+ assert.equal(els.rememberDeck.disabled,false);
+ els.rememberDeck.onclick();assert.ok(storage.has(cacheSlot));
+ els.flip.onclick();els.known.onclick();
+ ({els,receive}=await bootWithStorage(storage));
+ assert.equal(els.books.value,'2');assert.match(els.counts.textContent,/\u8bcd\u5e93 2/);
+ assert.match(els.counts.textContent,/\u5df2\u8ba4\u8bc6 1/);
+ assert.equal(els.rememberDeck.disabled,true);
+ els.forgetDeck.onclick();assert.equal(storage.has(cacheSlot),false);
+ assert.equal(els.books.value,'2');
+ ({els,receive}=await bootWithStorage(storage));assert.equal(els.books.value,'0');
+ await receive('kiwi\tfruit\nrose\tflower');assert.match(els.counts.textContent,/\u5df2\u8ba4\u8bc6 1/);
+});
+test('tampered cache fails closed without deleting progress',async()=>{
+ const storage=new Map([[cacheSlot,JSON.stringify({version:1,book:'0'.repeat(64),rows:[['x','meaning']]})]]);
+ const {els}=await bootWithStorage(storage);
+ assert.equal(els.books.value,'0');assert.equal(els.forgetDeck.disabled,false);assert.match(els.counts.textContent,/\u8bcd\u5e93 48/);
+ assert.ok(storage.has(cacheSlot));
+});
+test('cache quota failure and replacement cancellation preserve prior cache',async()=>{
+ const storage=new Map();let {els,receive}=await bootWithStorage(storage);
+ await receive('old\tmeaning');els.rememberDeck.onclick();
+ const prior=storage.get(cacheSlot);
+ ({els,receive}=await bootWithStorage(storage,{confirm:false}));
+ await receive('new\tmeaning');els.rememberDeck.onclick();assert.equal(storage.get(cacheSlot),prior);
+ ({els,receive}=await bootWithStorage(storage,{rejectCache:true}));
+ await receive('new\tmeaning');els.rememberDeck.onclick();assert.equal(storage.get(cacheSlot),prior);assert.equal(els.rememberDeck.disabled,false);
+});

@@ -12,16 +12,16 @@
 
 ## Android
 
-[Download Android APK preview / 下载安卓预览版](https://github.com/carrotreef/offline-vocabulary-practice/raw/refs/heads/main/downloads/offline-vocabulary-preview.apk) · SHA-256: `3cf43e020c06c204ad6e3eed4418b74195e8b34c3774928185ffaa6ef9ee5287`
+[Download Android APK preview / 下载安卓预览版](https://github.com/carrotreef/offline-vocabulary-practice/raw/refs/heads/main/downloads/offline-vocabulary-preview.apk) · SHA-256: `af73c267128b66827d23181fbe69e8f6c8f4a61d576a2678e73af70b7c5c4d8e`
 
-**v1.0.1-preview** fixes a launch error in v1.0.0-preview. The earlier preview is superseded; uninstall that preview before installing this differently signed build (export progress first if applicable). See [Android Emulator QA](docs/ANDROID_EMULATOR_QA.md).
+**v1.1.0-preview** adds opt-in on-device vocabulary recovery and a forget control, with no network permission. Export progress and keep the original TSV before uninstalling a differently signed earlier preview; restore after installation. [Latest emulator QA](docs/ANDROID_DECK_RECOVERY_QA.md) · [1.0.1 launch fix](docs/ANDROID_EMULATOR_QA.md).
 
 - 测试包名 `org.carrotreef.offlinevocab.preview`，Android 8.0+，不会覆盖旧版，也不会读取旧版数据。
 - 双词书各 48 条新编示例（一般高校英语与学术英语），附中文释义和原创例句；基础条目带部分音标。不代表完整考试词表。自定义 TSV 从 Android 系统文件选择器导入，用户只应导入有权使用的材料。
 - 卡片评级 10 分钟、1 天、3/7/15/30 天，支持可选薄弱词缩短首次复习、到期/生词/收藏练习、撤销、听写/默写、目标和最近学习统计。
 - 英语发音使用系统已安装的本地语音，手动选择英式/美式和慢速。仅接受系统报告不需要网络的对应英语语音；无可用离线声音则提示，不尝试联网。
 - 两篇独立创作的短阅读与选择题，及基于本地进度的固定规则学习建议，不调用 AI。旧版的动态 AI 精讲/陪练/个性化阅读生成、专用离线四音色、官方/商业完整词表没有在公开版打包。
-- 学习进度、收藏和统计留在当前应用本地存储，词书内容经 SHA-256 隔离；自定义词表重新打开后需导入同一文件找回进度。JSON 备份和生词 CSV 由系统文件选择器保存到用户所选位置；无广泛存储权限、无互联网权限、关闭备份、禁止 WebView 导航与网络请求。
+- 学习进度、收藏和统计留在当前应用本地存储，词书内容经 SHA-256 隔离；自定义词表默认不保存，可主动选择记住一个词书（仅本机），冷启动自动恢复；可清除词书副本，原 TSV 及学习进度不受影响。JSON 备份和生词 CSV 由系统文件选择器保存到用户所选位置；无广泛存储权限、无互联网权限、关闭备份、禁止 WebView 导航与网络请求。
 
 ## 构建与测试
 
@@ -47,4 +47,4 @@ node serve.cjs
 
 本次新写代码、图形和示例数据采用 [MIT](LICENSE)，仅在授权方依法可授予的权利范围内。详见 [PROVENANCE](PROVENANCE.md)。无第三方字体、词典、教材、真题、录音、模型、库或考试机构品牌标识；不属于任何考试主办方、学校或培训机构，未获其授权、赞助或背书。用户导入的内容不受本项目许可覆盖。
 
-Android 15 AOSP emulator: cold launch, flashcard rating and persistence, and import of 3,764 public vocabulary entries passed. Physical-device compatibility and audible speech remain unverified. See the QA report above.
+Android 15 AOSP emulator: cold launch, flashcard rating and persistence, and opt-in save, cold-recovery, forget and re-import of 3,764 public vocabulary entries passed. Physical-device compatibility and audible speech remain unverified. See the QA report above.

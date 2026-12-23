@@ -17,6 +17,7 @@
 3. 打开 Android 版“离线词汇练习”，点击“导入自定义 TSV”，从系统文件选择器选择该 TSV。导入后会切到自定义词书。
 4. 词卡第二列显示**简易英文定义**，不是中文翻译；即使当前 APK 的提示使用“中文释义”字样，也会原样显示英文内容。
 5. 当前版只有一个自定义词书槽；切换到另一自定义 TSV 时原词书进度会留在应用本地。再次导入**同一份完全相同的词表**，可恢复对应词表的进度。更改词头、释义、顺序或字段内容会产生不同词表指纹，不能混用旧备份。需要跨设备时，请保存原 TSV 和同一词表的 JSON 进度备份。
+6. v1.1.0+: after importing, optionally select the on-device remember button. The next launch restores the verified vocabulary and progress. One cached deck (at most 1 Mi UTF-16 code units, subject to local storage quota); forgetting the saved copy does not delete the original TSV or its progress. The default is not to remember a custom deck.
 
 分发或分享这些数据时，请同时保留同目录的 [ATTRIBUTION.md](../wordlists/cc-by-sa-4.0/ATTRIBUTION.md) 与 [LICENSE.txt](../wordlists/cc-by-sa-4.0/LICENSE.txt)。不要将自己的进度/备份/私有词表上传公开仓库。
 
