@@ -11,11 +11,11 @@ test('actual UI script boots, rates, undoes, switches books, rejects remote TTS'
  let speakCount=0;const voices=[{lang:'en-US',localService:false}];const ctx=vm.createContext({StudyCore:C,crypto:webcrypto,TextEncoder,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},document:{getElementById:id=>els[id]??=make(),createElement:()=>make()},setInterval(){},setTimeout(){},confirm:()=>true,fetch(){throw Error('network attempted')},speechSynthesis:{getVoices:()=>voices,speak(){speakCount++;},cancel(){}},SpeechSynthesisUtterance:class{},console});
  for(const f of ['samples.js','app.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx,{filename:f});
  await vm.runInContext('ready',ctx);
- assert.match(els.counts.textContent,/词库 12/);assert.equal(els.again.disabled,true);
+ assert.match(els.counts.textContent,/词库 48/);assert.equal(els.again.disabled,true);
  els.flip.onclick();els.again.onclick();assert.match(els.counts.textContent,/生词 1/);
  els.undo.onclick();assert.match(els.counts.textContent,/生词 0/);
  assert.equal(speakCount,0);els.speak.onclick();assert.equal(speakCount,0);voices.push({lang:'en-US',localService:true});els.speak.onclick();assert.equal(speakCount,1);
- els.books.value='1';await els.books.onchange();assert.match(els.counts.textContent,/词库 12/);
+ els.books.value='1';await els.books.onchange();assert.match(els.counts.textContent,/词库 48/);
  els.flip.onclick();els.known.onclick();assert.match(els.counts.textContent,/已认识 1/);
  els.books.value='0';await els.books.onchange();assert.match(els.counts.textContent,/已认识 0/);
  assert.equal(storage.size,2);const fixture={size:20,text:async()=> 'custom\t自定义'};await els.deckFile.onchange({target:{files:[fixture],value:'fake-file'}});assert.match(els.counts.textContent,/词库 1/);
@@ -26,10 +26,10 @@ test('loopback server returns static page and rejects non-allowlisted paths',asy
  await new Promise((resolve,reject)=>{srv.once('error',reject);srv.listen(0,'127.0.0.1',resolve);});
  try{
    const addr='http://127.0.0.1:'+srv.address().port;
-   const page=await fetch(addr);
+   const request=(route,method='GET')=>new Promise((resolve,reject)=>{const req=require('node:http').request(addr+route,{method},res=>{let body='';res.setEncoding('utf8');res.on('data',chunk=>body+=chunk);res.on('end',()=>resolve({status:res.statusCode,body}));});req.on('error',reject);req.end();}); const page=await request('/');
    assert.equal(page.status,200);
-   assert.match(await page.text(),/离线词汇练习/);
-   assert.equal((await fetch(addr+'/LICENSE')).status,404);
-   assert.equal((await fetch(addr+'/app.js',{method:'POST'})).status,405);
+   assert.match(page.body,/离线词汇练习/);
+   assert.equal((await request('/LICENSE')).status,404);
+   assert.equal((await request('/app.js','POST')).status,405);
  }finally{await new Promise(resolve=>srv.close(resolve));}
 });

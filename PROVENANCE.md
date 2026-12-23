@@ -1,17 +1,19 @@
 # Provenance and release scope
 
-This clean public implementation was created with AI assistance for the project owner from functional requirements of their earlier vocabulary-learning app. No old source file or previous generated build was copied into this repository. The source, styles, UI wording, tests and 24 sample entries were written afresh for this version. AI-generated output can resemble other output; this record is not a warranty of uniqueness, non-infringement or copyrightability in every jurisdiction.
+This is a newly implemented public Android preview based on the earlier vocabulary app's functional requirements. It preserves the workflow, not a byte-for-byte native source release. No original private project source file, build output, word list, voice recording or prior Git metadata is included. The source, CSS, wording, learning examples, native bridge and vector icon were written afresh with AI assistance for the owner. AI-generated output may resemble other output; this is not a worldwide guarantee of copyrightability, uniqueness or non-infringement.
 
-| File | Source / rights |
+| Files | Provenance / license |
 |---|---|
-| `index.html`, `style.css`, `app.js`, `core.js` | New implementation; MIT to the extent the project's licensors own or control the rights. |
-| `samples.js` | Newly authored general vocabulary examples and translations; no copied dictionary/official examination list or questions. MIT to the extent applicable. |
-| `serve.cjs`, `test.cjs` | New local server and tests; MIT. The server and tests use standard built-in Node modules; no dependency code is bundled. |
-| `README.md`, `PROVENANCE.md`, `.gitignore` | New documentation and configuration; MIT. |
-| `LICENSE` | Standard MIT license text; grants only rights the licensors may lawfully grant. |
+| index.html, style.css, core.js, app.js | Newly written public implementation; MIT to the extent the licensors hold the rights. |
+| samples.js | 96 self-authored example entries; no imported dictionary, official wordlist, textbook, exam material or recording; MIT to the extent applicable. |
+| android/MainActivity.java, android/AndroidManifest.xml | New local WebView shell and Android configuration, using public Android framework APIs; MIT. |
+| android/res/drawable/study_icon.xml, android/res/xml/no_backup.xml | New geometric vector icon and backup configuration; MIT. |
+| android/build.ps1, android/bundle.cjs, android/test-bundle.cjs, serve.cjs, test.cjs | New build/test/local server scripts; MIT. Standard Android and Node APIs are used without redistributing their implementation. |
+| .gitignore, README.md, PROVENANCE.md | New configuration and documentation; MIT. |
+| LICENSE | Standard MIT license text; grants only rights lawfully held by the licensors. |
 
-No third-party libraries, font files, graphics, logos, recorded speech, pretrained models, exam papers, textbooks, original vocabulary datasets, accounts, signing certificates, secret files or previous Git commits are distributed. CSS only calls the operating system's installed system fonts. Optional speech uses only browser-reported local English voices on a deliberate button click; voices are not included or relicensed.
+The original dictionary dataset's downstream permissive license could not establish that every underlying commercial publisher's translation, exam text and audio was licensed for redistribution. The entire previous word list, all original speech files/models and native binaries are excluded. No exam branding, external package dependencies, fonts, libraries or licensed SDK binaries are included. Optional native pronunciation uses device TTS voices reported as local and requires a user action. The icon is newly drawn vector geometry, not a reused logo.
 
-Local browser storage and the user's voluntarily exported files may contain their own learning progress and wordlists. Keep these private. The code does not upload them or contact external endpoints. No brand affiliation is claimed. Rights and licenses of any user-imported files remain with their respective holders.
+The build toolchain (JDK, Android platform/build tools, Node) must be obtained separately under its own terms; this project does not redistribute or relicense it. Build time creates a fresh generic preview certificate and key for local testing; the private key and intermediate files must not be shared. The public APK includes only compiled application code, its inline HTML, Android resources and cryptographic public signature data.
 
-The prior project used separately sourced dictionary and voice assets. They are intentionally excluded, along with its native implementations: the historical chain of authorship and every third-party asset permission were not independently established. The MIT license in this repository does not grant rights to those excluded assets or any third-party marks.
+The app has no Internet, microphone, contacts, broad storage, location or account access permissions. Local progress and user-imported vocabulary are personal data; import/export goes through a user-directed system file chooser and no data is sent to any network service. User-supplied materials retain their own rights and are not covered by the MIT grant.

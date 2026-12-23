@@ -22,3 +22,14 @@ progress{width:100%;accent-color:var(--teal);margin-top:12px}
 #weakList li{padding:5px 0}footer{font-size:13px}
 [hidden]{display:none!important}
 @media(max-width:600px){header{display:block}.book-select{display:block;margin-top:12px}.ratings button{flex-basis:100%}.word-face{min-height:200px}}
+
+.voice-options{display:flex;justify-content:center;gap:16px;align-items:center;margin-top:10px}
+.voice-options select{display:inline-block;width:auto;margin-left:6px}
+input[type=checkbox]{display:inline-block;width:auto;margin-right:6px}
+#daily,#advice,#lastSeven{font-size:14px;color:var(--muted);margin:6px 0}
+#readingOptions{display:grid;gap:8px;margin:12px 0}
+#readingOptions button{text-align:left}
+#readingText{margin:10px 0;line-height:1.8}
+#dailyBar{height:9px}
+.topline{gap:6px}
+@media(max-width:600px){.topline button{font-size:13px;padding:8px}.topline span{font-size:13px}.modes button{font-size:14px;padding:8px}.voice-options{gap:10px}.actions button{font-size:14px}}

@@ -16,18 +16,18 @@
     <label class="book-select">选择词书<select id="books"><option value="0">高校英语 · 示例</option><option value="1">学术英语 · 示例</option><option value="2" disabled>自定义词书</option></select></label>
   </header>
   <main>
-    <section class="panel progress-panel"><div id="counts">正在加载</div><div id="status" role="status" aria-live="polite"></div><div class="actions"><button id="importDeck">导入自定义 TSV</button><input id="deckFile" type="file" accept=".tsv,.txt" hidden><button id="backup">备份进度</button><button id="restore">恢复进度</button><input id="backupFile" type="file" accept=".json" hidden><button id="exportWeak">导出生词 CSV</button></div></section>
-    <nav class="modes" aria-label="练习模式"><button id="new">新词</button><button id="due">到期复习</button><button id="weak">错词巩固</button><button id="all">全部随机</button></nav>
+    <section class="panel progress-panel"><div id="counts">正在加载</div><div id="daily"></div><progress id="dailyBar" value="0" max="20" aria-label="每日目标"></progress><div id="advice"></div><div id="lastSeven"></div><details><summary>学习设置</summary><label>每日目标（5–500题）<input id="goal" type="number" min="5" max="500" value="20"></label><label><input id="adaptive" type="checkbox">薄弱词掌握后缩短首次复习间隔</label></details><div id="status" role="status" aria-live="polite"></div><div class="actions"><button id="importDeck">导入自定义 TSV</button><input id="deckFile" type="file" accept=".tsv,.txt" hidden><button id="backup">备份进度</button><button id="restore">恢复进度</button><input id="backupFile" type="file" accept=".json" hidden><button id="exportWeak">导出生词 CSV</button></div></section>
+    <nav class="modes" aria-label="练习模式"><button id="new">新词</button><button id="due">到期复习</button><button id="weak">错词巩固</button><button id="all">全部随机</button><button id="stars">收藏练习</button></nav>
     <section class="panel study" aria-label="当前词卡">
-      <div class="topline"><span id="round"></span><button id="undo">撤销上次评级</button></div>
+      <div class="topline"><span id="round"></span><button id="favorite">☆ 收藏</button><button id="undo">撤销上次评级</button></div>
       <progress id="progress" max="1" value="0" aria-label="当前组进度"></progress>
       <div class="word-face"><h2 id="word"></h2><p id="pronunciation"></p><p id="meaning"></p><p id="example"></p></div>
-      <div class="actions center"><button id="speak">系统发音</button><button id="spell">拼写练习</button><button id="flip" class="primary">查看释义</button></div>
-      <div id="spellBox" hidden><label for="answer">按中文释义输入英文单词</label><input id="answer" autocomplete="off" spellcheck="false"><button id="check">检查拼写</button></div>
+      <div class="actions center"><button id="speak">系统发音</button><button id="spell">拼写练习</button><button id="listen">听写</button><button id="flip" class="primary">查看释义</button></div>
+      <div class="voice-options"><label>英语发音<select id="dialect"><option value="US">美式</option><option value="UK">英式</option></select></label><label><input id="slowVoice" type="checkbox">慢速</label></div><div id="spellBox" hidden><label id="answerLabel" for="answer">按中文释义输入英文单词</label><input id="answer" autocomplete="off" spellcheck="false"><button id="check">检查拼写</button></div>
       <p id="feedback" role="status"></p>
       <div class="ratings"><button id="again" class="bad">不认识 · 10分钟</button><button id="hard" class="mid">模糊 · 1天</button><button id="known" class="good">认识 · 3–30天</button></div>
     </section>
-    <section class="panel notebook"><h2>生词本</h2><label>按单词或释义筛选<input id="query" type="search" placeholder="输入关键词"></label><ul id="weakList"></ul></section>
-    <footer><p>示例共 24 个自编词条，并非正式考试词表或题库。个人词表和学习进度只保留在当前浏览器；可在本机导入和导出。</p><p>系统发音仅在手动点击并找到浏览器报告为本地的英语语音时可用。应用未接入云语音、广告或分析服务。</p></footer>
+    <section class="panel notebook"><h2>生词与收藏</h2><label>筛选<select id="notebookFilter"><option value="weak">生词</option><option value="stars">收藏</option><option value="all">全部</option></select></label><label>按单词或释义筛选<input id="query" type="search" placeholder="输入关键词"></label><ul id="weakList"></ul></section>
+    <section class="panel"><h2>原创阅读练习</h2><h3 id="readingTitle"></h3><p id="readingText"></p><p id="readingQuestion"></p><div id="readingOptions" class="reading-options"></div><p id="readingAnswer" role="status"></p><button id="nextReading">下一篇</button></section><footer><p>示例共 96 个自编词条，并非正式考试词表或题库。个人词表和学习进度只保留在当前浏览器；可在本机导入和导出。</p><p>系统发音仅在手动点击并找到浏览器报告为本地的英语语音时可用。应用未接入云语音、广告或分析服务。</p></footer>
   </main>
 </body></html>

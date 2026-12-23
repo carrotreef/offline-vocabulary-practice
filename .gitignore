@@ -17,3 +17,13 @@ node_modules/
 dist/
 *progress*
 *backup*
+
+*.jar
+*.dex
+*.idsig
+*.class
+*.keystore
+build*/
+
+# Source resource; do not confuse with personal backup files.
+!android/res/xml/no_backup.xml

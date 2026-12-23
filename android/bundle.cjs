@@ -1,0 +1,20 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const here=__dirname, root=path.dirname(here);
+if(process.argv.length!==3)throw Error('usage: node android/bundle.cjs <output-directory>');
+const out=path.resolve(process.argv[2]);
+const read=name=>fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n?/g,'\n');
+const hash=s=>"'sha256-"+crypto.createHash('sha256').update(s).digest('base64')+"'";
+let html=read('index.html');
+const css=read('style.css');
+const script=['core.js','samples.js','app.js'].map(read).join('\n');
+if (/<\/script/i.test(script)||/<\/style/i.test(css))throw Error('inline delimiter conflict');
+html=html.replace('<link rel="stylesheet" href="style.css">',()=>'<style>'+css+'</style>');
+for(const name of ['core.js','samples.js','app.js'])html=html.replace('<script defer src="'+name+'"></script>','');
+html=html.replace('</body>',()=>'<script>'+script+'</script></body>');
+html=html.replace("default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; font-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+ "default-src 'none'; script-src "+hash(script)+"; style-src "+hash(css)+"; connect-src 'none'; font-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
+if(!html.includes(hash(script))||/<script[^>]*src=|<link[^>]*href=/i.test(html))throw Error('bundling did not produce self-contained HTML');
+fs.mkdirSync(out,{recursive:true});
+fs.writeFileSync(path.join(out,'study.html'),html,'utf8');
+if(!html.includes('<script>'+script+'</script>')||!html.includes('<style>'+css+'</style>'))throw Error('inline payload mutated');new Function(script);console.log('Bundled inline study page with CSP hashes');
