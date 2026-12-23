@@ -17,3 +17,7 @@ The original dictionary dataset's downstream permissive license could not establ
 The build toolchain (JDK, Android platform/build tools, Node) must be obtained separately under its own terms; this project does not redistribute or relicense it. Build time creates a fresh generic preview certificate and key for local testing; the private key and intermediate files must not be shared. The public APK includes only compiled application code, its inline HTML, Android resources and cryptographic public signature data.
 
 The app has no Internet, microphone, contacts, broad storage, location or account access permissions. Local progress and user-imported vocabulary are personal data; import/export goes through a user-directed system file chooser and no data is sent to any network service. User-supplied materials retain their own rights and are not covered by the MIT grant.
+
+## Optional open wordlists (separate distribution)
+
+The folder `wordlists/cc-by-sa-4.0/` and `downloads/open-english-wordlists-cc-by-sa-4.0.zip` contain converted NGSL 1.2/NAWL 1.2 data, not application assets. These data files and adaptations are separately licensed CC BY-SA 4.0, not MIT. See their attribution and license files for creators, source versions, modifications and checksums. The APK and built-in 96 examples remain unchanged; the original private vocabulary, source XLSX and CSV and workbook metadata are not redistributed. The optional conversion script and guide are MIT.

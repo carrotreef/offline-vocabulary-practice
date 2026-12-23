@@ -30,3 +30,9 @@ build*/
 
 # Only the audited preview installer; all other APKs stay ignored.
 !downloads/offline-vocabulary-preview.apk
+
+# Only explicitly reviewed public datasets and their attribution archive. Personal TSV/ZIP files remain ignored.
+!wordlists/cc-by-sa-4.0/ngsl-1.2.tsv
+!wordlists/cc-by-sa-4.0/nawl-1.2-defined.tsv
+!wordlists/cc-by-sa-4.0/ngsl-nawl-combined.tsv
+!downloads/open-english-wordlists-cc-by-sa-4.0.zip

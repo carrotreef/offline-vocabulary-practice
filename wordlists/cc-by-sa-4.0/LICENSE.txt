@@ -1,0 +1,8 @@
+The TSV data files in this directory (and adaptations of those files under the applicable license) are made available under the Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+
+Original New General Service List and New Academic Word List: Browne, C., Culligan, B., and Phillips, J. See ATTRIBUTION.md for exact versions, source links, modifications and checksums.
+
+License: https://creativecommons.org/licenses/by-sa/4.0/
+Full legal code: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+The software license (MIT) does not apply to these word-list data from third parties. No endorsement is implied. No original spreadsheet/CSV metadata, unrelated fields or private files are redistributed.

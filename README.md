@@ -2,6 +2,14 @@
 
 这是此前个人词汇学习软件的**独立 Android 公开重建预览版**，不是旧原生发行包的复制。保留原先使用方式：卡片、词书、拼写/听写、间隔复习、收藏、生词本、学习目标和统计、备份和导入。公开版完全离线，无账号、外部 API、广告、分析服务、远程发音或云同步。
 
+## Open vocabulary packs / 开放词库
+
+[导入指南 / Import guide](docs/WORDLIST_IMPORT.md) · [下载三份词库与许可说明 ZIP](https://github.com/carrotreef/offline-vocabulary-practice/raw/refs/heads/main/downloads/open-english-wordlists-cc-by-sa-4.0.zip)
+
+- 通用英语 NGSL 1.2：2,809 词；学术英语 NAWL 1.2：955 个有效英文释义词条；合并版 3,764 词。
+- 解压后选择 TSV，在 Android 中点击“导入自定义 TSV”。第二列为简易英文定义，不是中文翻译。也可导入自己有权使用的中英词表。
+- 开放词库独立于 APK，由上游作者 Browne、Culligan、Phillips 按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权；软件和转换工具仍为 MIT。分享词库时须保留 [署名和来源](wordlists/cc-by-sa-4.0/ATTRIBUTION.md) 及许可。词库不是正式考试词表。
+
 ## Android
 
 [Download Android APK preview / 下载安卓预览版](https://github.com/carrotreef/offline-vocabulary-practice/raw/refs/heads/main/downloads/offline-vocabulary-preview.apk) · SHA-256: `2e240c86b76f5a82d275de6f4915e7d0f53c7529b27fd8e830a404cac3718d5d`
